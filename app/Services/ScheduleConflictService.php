@@ -47,6 +47,11 @@ class ScheduleConflictService
             ->get();
 
         foreach ($candidates as $existing) {
+            // Abaikan jadwal yang dinonaktifkan secara manual
+            if (! $existing->auto_publish && ! $existing->manual_active) {
+                continue;
+            }
+
             $exMulai = $this->normalizeTime($existing->jam_mulai);
             $exSelesai = $this->normalizeTime($existing->jam_selesai);
 

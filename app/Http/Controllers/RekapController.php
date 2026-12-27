@@ -33,15 +33,15 @@ class RekapController extends Controller
                 fputcsv($out, ['Nama', 'Kode', 'Keterangan', 'Hadir', 'Izin', 'Sakit', 'Alpa', 'Persentase (%)', 'Catatan']);
                 foreach ($ctx['items'] as $it) {
                     fputcsv($out, [
-                        $it['nama'],
-                        $it['kode'],
-                        $it['sub'],
+                        $this->sanitizeCsvCell($it['nama']),
+                        $this->sanitizeCsvCell($it['kode']),
+                        $this->sanitizeCsvCell($it['sub']),
                         $it['counts']['Hadir'],
                         $it['counts']['Izin'],
                         $it['counts']['Sakit'],
                         $it['counts']['Alpa'],
                         $it['pct'] . '%',
-                        implode(' | ', $it['notes']),
+                        $this->sanitizeCsvCell(implode(' | ', $it['notes'])),
                     ]);
                 }
                 fclose($out);
@@ -50,6 +50,17 @@ class RekapController extends Controller
 
         $pdf = Pdf::loadView('exports.rekap-pdf', $ctx)->setPaper('a4', 'landscape');
         return $pdf->download($filename . '.pdf');
+    }
+
+    /**
+     * Cegah CSV Formula Injection saat dibuka di Excel/Calc.
+     */
+    private function sanitizeCsvCell(string $value): string
+    {
+        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $value;
+        }
+        return $value;
     }
 
     private function prepareContext(Request $request, RecapService $recap, AutoPublishService $pub): array

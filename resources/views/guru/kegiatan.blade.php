@@ -101,7 +101,7 @@
         <div class="fg-row">
           <div class="fg">
             <label for="ck-tgl">Tanggal Pencatatan</label>
-            <input id="ck-tgl" type="date" name="tanggal" value="{{ $modalDate }}" required>
+            <input id="ck-tgl" type="date" name="tanggal" value="{{ $modalDate }}" required onchange="window.location.href='{{ route('guru.kegiatan.index') }}?kelas_id={{ $kelasId }}&modal_tanggal=' + encodeURIComponent(this.value) + '&open_modal=1'">
           </div>
           <div class="fg">
             <label for="ck-target">Target Kegiatan (Jadwal Aktif)</label>
@@ -154,3 +154,13 @@
   </div>
 </div>
 @endpush
+
+@if (request()->boolean('open_modal'))
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  AlMustawa.openModal('modal-catat-kegiatan');
+});
+</script>
+@endpush
+@endif

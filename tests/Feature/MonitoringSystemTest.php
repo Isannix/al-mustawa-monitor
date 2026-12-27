@@ -138,4 +138,33 @@ class MonitoringSystemTest extends TestCase
             $this->actingAs($wali)->get(route($r))->assertOk();
         }
     }
+
+    public function test_audit_security_and_logic_regressions(): void
+    {
+        $admin = User::where('username', 'admin')->firstOrFail();
+        $guru = User::where('username', 'guru')->firstOrFail();
+        $wali = User::where('username', 'wali')->firstOrFail();
+        $anak = $wali->anakList()->firstOrFail();
+
+        // 1. sim-date hanya boleh diakses Admin
+        $this->actingAs($wali)->post(route('admin.sim-date.update'), ['sim_date' => '2027-01-12'])->assertStatus(403);
+        $this->actingAs($guru)->post(route('admin.sim-date.update'), ['sim_date' => '2027-01-12'])->assertStatus(403);
+        $this->actingAs($admin)->post(route('admin.sim-date.update'), ['sim_date' => '2026-12-27'])->assertRedirect();
+
+        // 2. Pengajuan izin tidak boleh duplikat di tanggal sama & tidak boleh double-apply
+        $this->actingAs($wali)->post(route('wali.pengajuan-izin.store'), [
+            'siswa_id' => $anak->id, 'tanggal' => '2026-12-28', 'jenis' => 'Izin', 'alasan' => 'Acara keluarga',
+        ])->assertRedirect();
+
+        $this->actingAs($wali)->post(route('wali.pengajuan-izin.store'), [
+            'siswa_id' => $anak->id, 'tanggal' => '2026-12-28', 'jenis' => 'Sakit', 'alasan' => 'Duplikat',
+        ])->assertSessionHasErrors('tanggal');
+
+        $izin = PengajuanIzin::where('siswa_id', $anak->id)->where('tanggal', '2026-12-28')->firstOrFail();
+        $this->actingAs($guru)->post(route('guru.pengajuan-izin.reject', $izin))->assertRedirect();
+        $this->assertSame('Ditolak', $izin->fresh()->status);
+
+        // Replay apply setelah ditolak harus ditolak
+        $this->actingAs($guru)->post(route('guru.pengajuan-izin.apply', $izin))->assertSessionHasErrors('izin');
+    }
 }

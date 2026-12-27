@@ -87,6 +87,8 @@ class EkskulController extends Controller
 
     public function update(Request $request, Ekstrakurikuler $ekskul): RedirectResponse
     {
+        $currentMembers = $ekskul->anggota()->count();
+
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:100', 'unique:ekstrakurikuler,nama,' . $ekskul->id],
             'hari' => ['required', 'in:Senin,Selasa,Rabu,Kamis,Jumat,Sabtu'],
@@ -94,9 +96,11 @@ class EkskulController extends Controller
             'jam_selesai' => ['required', 'date_format:H:i', 'after:jam_mulai'],
             'lokasi' => ['required', 'string', 'max:100'],
             'pembina_id' => ['required', 'exists:guru,id'],
-            'kuota' => ['required', 'integer', 'between:1,200'],
+            'kuota' => ['required', 'integer', 'between:' . max(1, $currentMembers) . ',200'],
             'deskripsi' => ['nullable', 'string'],
             'is_active' => ['nullable', 'boolean'],
+        ], [
+            'kuota.between' => "Kuota tidak boleh lebih kecil dari jumlah anggota terdaftar saat ini ({$currentMembers} siswa).",
         ]);
 
         DB::transaction(function () use ($ekskul, $data, $request) {

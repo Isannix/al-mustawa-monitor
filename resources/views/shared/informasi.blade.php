@@ -111,10 +111,13 @@
                   {{ $inf->auto_publish ? 'Auto ON' : 'Manual' }}
                 </button>
               </form>
-              <form method="POST" action="{{ route('admin.informasi.destroy', $inf) }}" onsubmit="return confirm('Yakin menghapus informasi ini?')">
-                @csrf @method('DELETE')
-                <button type="submit" class="btn xs del">Hapus</button>
-              </form>
+              <div class="row">
+                <button type="button" class="btn xs" onclick="AlMustawa.openModal('modal-edit-info-{{ $inf->id }}', this)">Edit</button>
+                <form method="POST" action="{{ route('admin.informasi.destroy', $inf) }}" onsubmit="return confirm('Yakin menghapus informasi ini?')">
+                  @csrf @method('DELETE')
+                  <button type="submit" class="btn xs del">Hapus</button>
+                </form>
+              </div>
             </div>
           @endif
         </div>
@@ -190,5 +193,48 @@
     </form>
   </div>
 </div>
+
+@foreach ($infoList as $inf)
+<div id="modal-edit-info-{{ $inf->id }}" class="modal-bg" aria-hidden="true" onclick="if(event.target===this)AlMustawa.closeModal('modal-edit-info-{{ $inf->id }}')">
+  <div class="modal lg" role="dialog" aria-modal="true" aria-labelledby="t-ei-{{ $inf->id }}">
+    <div class="modal-h">
+      <h2 id="t-ei-{{ $inf->id }}">Edit Informasi: {{ $inf->judul }}</h2>
+      <button type="button" class="btn xs" onclick="AlMustawa.closeModal('modal-edit-info-{{ $inf->id }}')" aria-label="Tutup">Tutup</button>
+    </div>
+    <form method="POST" action="{{ route('admin.informasi.update', $inf) }}">
+      @csrf @method('PUT')
+      <div class="modal-b">
+        <div class="fg-row">
+          <div class="fg">
+            <label for="ei-jns-{{ $inf->id }}">Kategori</label>
+            <select id="ei-jns-{{ $inf->id }}" name="jenis" required>
+              @foreach ($jenisList as $jn)
+                <option value="{{ $jn }}" @selected($inf->jenis === $jn)>{{ $jn }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="fg"><label for="ei-jdl-{{ $inf->id }}">Judul Informasi</label><input id="ei-jdl-{{ $inf->id }}" type="text" name="judul" value="{{ $inf->judul }}" required></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label for="ei-m-{{ $inf->id }}">Tanggal Acara Mulai</label><input id="ei-m-{{ $inf->id }}" type="date" name="tanggal_mulai" value="{{ $inf->tanggal_mulai->toDateString() }}" required></div>
+          <div class="fg"><label for="ei-s-{{ $inf->id }}">Tanggal Acara Selesai (Opsional)</label><input id="ei-s-{{ $inf->id }}" type="date" name="tanggal_selesai" value="{{ $inf->tanggal_selesai?->toDateString() }}"></div>
+        </div>
+        <div class="fg"><label for="ei-isi-{{ $inf->id }}">Isi / Keterangan</label><textarea id="ei-isi-{{ $inf->id }}" name="isi" required>{{ $inf->isi }}</textarea></div>
+        <div class="sched-box">
+          <label class="chk-item"><input type="checkbox" name="auto_publish" value="1" @checked($inf->auto_publish)> <b>Auto-Publish & Auto-Hilang</b></label>
+          <div class="fg-row">
+            <div class="fg"><label for="ei-pub-{{ $inf->id }}">Mulai Tampil</label><input id="ei-pub-{{ $inf->id }}" type="date" name="publish_at" value="{{ $inf->publish_at?->toDateString() }}"></div>
+            <div class="fg"><label for="ei-exp-{{ $inf->id }}">Hilang Otomatis Setelah</label><input id="ei-exp-{{ $inf->id }}" type="date" name="expire_at" value="{{ $inf->expire_at?->toDateString() }}"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-f">
+        <button type="button" class="btn" onclick="AlMustawa.closeModal('modal-edit-info-{{ $inf->id }}')">Batal</button>
+        <button type="submit" class="btn pri">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+@endforeach
 @endpush
 @endif

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\InformasiSekolah;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,15 +40,17 @@ class InformasiController extends Controller
         return back()->with('toast', 'Auto-Publish informasi ' . ($informasi->auto_publish ? 'ON' : 'OFF') . '.');
     }
 
-    public function destroy(InformasiSekolah $informasi): RedirectResponse
+    public function destroy(Request $request, InformasiSekolah $informasi): RedirectResponse
     {
+        $snapshot = $informasi->toArray();
         $informasi->delete();
+        AuditLog::record('DELETE_INFORMASI', 'informasi_sekolah', $snapshot['id'], $snapshot, null, $request);
         return back()->with('toast', 'Informasi sekolah dihapus.');
     }
 
     private function validateInfo(Request $request): array
     {
-        $data = $request->validate([
+        $rules = [
             'jenis' => ['required', 'in:Libur Nasional,Libur Sekolah,Kegiatan Sekolah,Pengumuman,Info Ekskul'],
             'judul' => ['required', 'string', 'max:150'],
             'tanggal_mulai' => ['required', 'date_format:Y-m-d'],
@@ -55,9 +58,14 @@ class InformasiController extends Controller
             'isi' => ['required', 'string'],
             'auto_publish' => ['nullable', 'boolean'],
             'publish_at' => ['nullable', 'date_format:Y-m-d'],
-            'expire_at' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:publish_at'],
-        ]);
+            'expire_at' => ['nullable', 'date_format:Y-m-d'],
+        ];
 
+        if ($request->filled('publish_at')) {
+            $rules['expire_at'][] = 'after_or_equal:publish_at';
+        }
+
+        $data = $request->validate($rules);
         $data['auto_publish'] = $request->boolean('auto_publish');
         return $data;
     }

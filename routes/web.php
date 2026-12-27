@@ -30,13 +30,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/ganti-sandi', [AuthController::class, 'showForcePassword'])->name('password.force.show');
     Route::post('/ganti-sandi', [AuthController::class, 'updateForcePassword'])->name('password.force.update');
-    Route::post('/sim-date', [SimDateController::class, 'update'])->name('sim-date.update');
 });
 
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'active', 'role:admin'])
     ->group(function () {
+        Route::post('/sim-date', [SimDateController::class, 'update'])->name('sim-date.update');
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/kelas-siswa', [KelasSiswaController::class, 'index'])->name('kelas-siswa.index');
@@ -87,6 +87,7 @@ Route::prefix('guru')
         Route::get('/absensi-siswa', [AbsensiSiswaController::class, 'index'])->name('absensi-siswa.index');
         Route::post('/absensi-siswa', [AbsensiSiswaController::class, 'store'])->name('absensi-siswa.store');
         Route::post('/pengajuan-izin/{izin}/apply', [AbsensiSiswaController::class, 'applyIzin'])->name('pengajuan-izin.apply');
+        Route::post('/pengajuan-izin/{izin}/reject', [AbsensiSiswaController::class, 'rejectIzin'])->name('pengajuan-izin.reject');
 
         Route::get('/kegiatan', [CatatanKegiatanController::class, 'index'])->name('kegiatan.index');
         Route::post('/kegiatan/batch', [CatatanKegiatanController::class, 'storeBatch'])->name('kegiatan.batch');

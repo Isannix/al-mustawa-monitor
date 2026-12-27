@@ -37,6 +37,13 @@
     <a href="{{ $rekapRoute . '?' . http_build_query(array_merge($baseParams, ['periode' => 'hari'])) }}" class="btn sm {{ $periode === 'hari' ? 'on' : '' }}">Harian</a>
     <a href="{{ $rekapRoute . '?' . http_build_query(array_merge($baseParams, ['periode' => 'minggu'])) }}" class="btn sm {{ $periode === 'minggu' ? 'on' : '' }}">Mingguan</a>
     <a href="{{ $rekapRoute . '?' . http_build_query(array_merge($baseParams, ['periode' => 'bulan'])) }}" class="btn sm {{ $periode === 'bulan' ? 'on' : '' }}">Bulanan</a>
+    <a href="{{ $rekapRoute . '?' . http_build_query(array_merge($baseParams, ['periode' => 'kustom'])) }}" class="btn sm {{ $periode === 'kustom' ? 'on' : '' }}">Kustom</a>
+    @if ($periode === 'kustom')
+      <label for="fr-start" class="sr-only">Tanggal mulai</label>
+      <input id="fr-start" type="date" name="start" value="{{ $startDate }}" onchange="this.form.submit()">
+      <label for="fr-end" class="sr-only">Tanggal selesai</label>
+      <input id="fr-end" type="date" name="end" value="{{ $endDate }}" onchange="this.form.submit()">
+    @endif
     <a href="{{ $rekapRoute . '?' . http_build_query(array_merge($baseParams, ['tab' => 'siswa'])) }}" class="btn sm {{ $tab === 'siswa' ? 'on' : '' }}">Siswa</a>
     <a href="{{ $rekapRoute . '?' . http_build_query(array_merge($baseParams, ['tab' => 'guru'])) }}" class="btn sm {{ $tab === 'guru' ? 'on' : '' }}">Guru</a>
 
@@ -146,7 +153,13 @@
                   $r = $it['records']->get($dt);
                   $lc = $r ? ($r->status === 'Hadir' ? 'ok' : ($r->status === 'Alpa' ? 'bad' : 'warn')) : '';
                 @endphp
-                <td class="c">{!! $r ? '<span class="L ' . $lc . '">' . substr($r->status, 0, 1) . '</span>' : '<span class="mut">-</span>' !!}</td>
+                <td class="c">
+                  @if ($r)
+                    <span class="L {{ $lc }}">{{ substr($r->status, 0, 1) }}</span>
+                  @else
+                    <span class="mut">-</span>
+                  @endif
+                </td>
               @endforeach
               <td class="c">{{ $it['counts']['Hadir'] }}</td>
               <td class="c">{{ $it['counts']['Izin'] }}</td>

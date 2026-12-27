@@ -47,6 +47,7 @@
       <option value="Belum" @selected($fStatus === 'Belum')>Belum Diisi</option>
     </select>
     <button type="button" class="btn sm soft" onclick="markAllStatus('Hadir')">Tandai Semua Hadir</button>
+    <button type="button" class="btn sm" onclick="resetAllStatus()">Reset</button>
   </form>
 </div>
 
@@ -57,10 +58,16 @@
       <b>{{ $req->siswa->nama }}</b>
       <div class="sub" style="margin-top:2px">"{{ $req->alasan }}"</div>
     </div>
-    <form method="POST" action="{{ route('guru.pengajuan-izin.apply', $req) }}">
-      @csrf
-      <button type="submit" class="btn sm pri">Terapkan ke Absensi</button>
-    </form>
+    <div class="row">
+      <form method="POST" action="{{ route('guru.pengajuan-izin.apply', $req) }}">
+        @csrf
+        <button type="submit" class="btn sm pri">Terapkan ke Absensi</button>
+      </form>
+      <form method="POST" action="{{ route('guru.pengajuan-izin.reject', $req) }}">
+        @csrf
+        <button type="submit" class="btn sm del">Tolak</button>
+      </form>
+    </div>
   </div>
 @endforeach
 
@@ -69,12 +76,14 @@
   <input type="hidden" name="kelas_id" value="{{ $kelasId }}">
   <input type="hidden" name="tanggal" value="{{ $tanggal }}">
 
-  {{-- Pertahankan nilai siswa yang tersembunyi oleh filter agar validasi kelengkapan kelas tetap utuh --}}
+  {{-- Hanya pertahankan siswa tersembunyi yang memang sudah punya record di DB; jangan pernah default diam-diam ke Hadir --}}
   @foreach ($allSiswa as $s)
     @if (! $siswaList->contains('id', $s->id))
       @php $rec = $existing->get($s->id); @endphp
-      <input type="hidden" name="entries[{{ $s->id }}][status]" value="{{ $rec?->status ?? 'Hadir' }}">
-      <input type="hidden" name="entries[{{ $s->id }}][catatan]" value="{{ $rec?->catatan ?? '' }}">
+      @if ($rec)
+        <input type="hidden" name="entries[{{ $s->id }}][status]" value="{{ $rec->status }}">
+        <input type="hidden" name="entries[{{ $s->id }}][catatan]" value="{{ $rec->catatan ?? '' }}">
+      @endif
     @endif
   @endforeach
 
@@ -101,7 +110,7 @@
                 </td>
                 <td>
                   <label for="st-{{ $s->id }}" class="sr-only">Status {{ $s->nama }}</label>
-                  <select id="st-{{ $s->id }}" name="entries[{{ $s->id }}][status]" class="abs-status-select" required onchange="AlMustawa.draftDirty=true">
+                  <select id="st-{{ $s->id }}" name="entries[{{ $s->id }}][status]" class="abs-status-select" required onchange="onStatusChange(this, {{ $s->id }})">
                     <option value="">Pilih status...</option>
                     @foreach (['Hadir', 'Izin', 'Sakit', 'Alpa'] as $st)
                       <option value="{{ $st }}" @selected($curSt === $st)>{{ $st }}</option>
@@ -109,8 +118,9 @@
                   </select>
                 </td>
                 <td>
+                  @php $needNote = in_array($curSt, ['Sakit', 'Izin', 'Alpa']) && trim($curNote) === ''; @endphp
                   <label for="nt-{{ $s->id }}" class="sr-only">Catatan {{ $s->nama }}</label>
-                  <input id="nt-{{ $s->id }}" type="text" name="entries[{{ $s->id }}][catatan]" value="{{ $curNote }}" placeholder="Catatan guru (opsional)..." style="width:100%" oninput="AlMustawa.draftDirty=true">
+                  <input id="nt-{{ $s->id }}" type="text" name="entries[{{ $s->id }}][catatan]" value="{{ $curNote }}" placeholder="Catatan guru (opsional)..." style="width:100%; {{ $needNote ? 'border-color:var(--warn); background:var(--warn-s);' : '' }}" oninput="onNoteInput(this, {{ $s->id }})">
                 </td>
               </tr>
             @endforeach
@@ -124,9 +134,36 @@
 
 @push('scripts')
 <script>
+function highlightNote(sid) {
+  var sel = document.getElementById('st-' + sid);
+  var inp = document.getElementById('nt-' + sid);
+  if (!sel || !inp) return;
+  var need = ['Sakit', 'Izin', 'Alpa'].indexOf(sel.value) > -1 && inp.value.trim() === '';
+  inp.style.borderColor = need ? 'var(--warn)' : '';
+  inp.style.background = need ? 'var(--warn-s)' : '';
+}
+function onStatusChange(sel, sid) {
+  AlMustawa.draftDirty = true;
+  highlightNote(sid);
+}
+function onNoteInput(inp, sid) {
+  AlMustawa.draftDirty = true;
+  highlightNote(sid);
+}
 function markAllStatus(val) {
   document.querySelectorAll('.abs-status-select').forEach(function (sel) {
     sel.value = val;
+    highlightNote(sel.id.replace('st-', ''));
+  });
+  AlMustawa.draftDirty = true;
+}
+function resetAllStatus() {
+  document.querySelectorAll('.abs-status-select').forEach(function (sel) {
+    sel.value = '';
+    var sid = sel.id.replace('st-', '');
+    var inp = document.getElementById('nt-' + sid);
+    if (inp) { inp.value = ''; }
+    highlightNote(sid);
   });
   AlMustawa.draftDirty = true;
 }

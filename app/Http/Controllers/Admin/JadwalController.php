@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Ekstrakurikuler;
 use App\Models\Guru;
 use App\Models\Jadwal;
@@ -144,9 +145,11 @@ class JadwalController extends Controller
         return back()->with('toast', 'Auto-Publish ' . ($jadwal->auto_publish ? 'ON' : 'OFF') . " untuk {$jadwal->nama_kegiatan}.");
     }
 
-    public function destroy(Jadwal $jadwal): RedirectResponse
+    public function destroy(Request $request, Jadwal $jadwal): RedirectResponse
     {
+        $snapshot = $jadwal->toArray();
         $jadwal->delete();
+        AuditLog::record('DELETE_JADWAL', 'jadwal', $snapshot['id'], $snapshot, null, $request);
         return back()->with('toast', 'Jadwal berhasil dihapus.');
     }
 

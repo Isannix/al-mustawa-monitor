@@ -95,6 +95,7 @@
               <td><span class="badge {{ $ev['badgeClass'] }}">{{ $ev['label'] }}</span></td>
               <td>
                 <div class="row">
+                  <button type="button" class="btn xs" onclick="AlMustawa.openModal('modal-edit-jadwal-{{ $j->id }}', this)">Edit</button>
                   <form method="POST" action="{{ route('admin.jadwal.destroy', $j) }}" onsubmit="return confirm('Yakin menghapus jadwal ini?')">
                     @csrf @method('DELETE')
                     <button type="submit" class="btn xs del">Hapus</button>
@@ -200,4 +201,93 @@
     </form>
   </div>
 </div>
+
+@foreach ($rows as $j)
+<div id="modal-edit-jadwal-{{ $j->id }}" class="modal-bg" aria-hidden="true" onclick="if(event.target===this)AlMustawa.closeModal('modal-edit-jadwal-{{ $j->id }}')">
+  <div class="modal lg" role="dialog" aria-modal="true" aria-labelledby="t-ej-{{ $j->id }}">
+    <div class="modal-h">
+      <h2 id="t-ej-{{ $j->id }}">Edit Jadwal: {{ $j->nama_kegiatan }}</h2>
+      <button type="button" class="btn xs" onclick="AlMustawa.closeModal('modal-edit-jadwal-{{ $j->id }}')" aria-label="Tutup">Tutup</button>
+    </div>
+    <form method="POST" action="{{ route('admin.jadwal.update', $j) }}">
+      @csrf @method('PUT')
+      <div class="modal-b">
+        <div class="fg-row">
+          <div class="fg">
+            <label for="ej-k-{{ $j->id }}">Untuk Kelas</label>
+            <select id="ej-k-{{ $j->id }}" name="kelas_id" required>
+              @foreach ($allKelas as $k)
+                <option value="{{ $k->id }}" @selected($k->id === $j->kelas_id)>Kelas {{ $k->nama_kelas }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="fg">
+            <label for="ej-h-{{ $j->id }}">Hari</label>
+            <select id="ej-h-{{ $j->id }}" name="hari" required>
+              @foreach (['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'] as $h)
+                <option value="{{ $h }}" @selected($j->hari === $h)>{{ $h }}</option>
+              @endforeach
+            </select>
+          </div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label for="ej-m-{{ $j->id }}">Jam Mulai</label><input id="ej-m-{{ $j->id }}" type="time" name="jam_mulai" value="{{ substr($j->jam_mulai, 0, 5) }}" required></div>
+          <div class="fg"><label for="ej-s-{{ $j->id }}">Jam Selesai</label><input id="ej-s-{{ $j->id }}" type="time" name="jam_selesai" value="{{ substr($j->jam_selesai, 0, 5) }}" required></div>
+          <div class="fg">
+            <label for="ej-kat-{{ $j->id }}">Kategori</label>
+            <select id="ej-kat-{{ $j->id }}" name="kategori" required>
+              @foreach (['Pembelajaran','Pembiasaan','Ekskul'] as $kt)
+                <option value="{{ $kt }}" @selected($j->kategori === $kt)>{{ $kt }}</option>
+              @endforeach
+            </select>
+          </div>
+        </div>
+        <div class="fg-row">
+          <div class="fg">
+            <label for="ej-keg-{{ $j->id }}">Mapel / Pembiasaan</label>
+            <select id="ej-keg-{{ $j->id }}" name="kegiatan_id">
+              <option value="">Isi manual di Nama Kegiatan</option>
+              @foreach ($allKegiatan as $km)
+                <option value="{{ $km->id }}" @selected($j->kegiatan_id === $km->id)>{{ $km->nama }} ({{ $km->kategori }})</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="fg">
+            <label for="ej-eks-{{ $j->id }}">Ekskul</label>
+            <select id="ej-eks-{{ $j->id }}" name="ekskul_id">
+              <option value="">Bukan Ekskul</option>
+              @foreach ($allEkskul as $e)
+                <option value="{{ $e->id }}" @selected($j->ekskul_id === $e->id)>{{ $e->nama }}</option>
+              @endforeach
+            </select>
+          </div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label for="ej-nk-{{ $j->id }}">Nama Kegiatan</label><input id="ej-nk-{{ $j->id }}" type="text" name="nama_kegiatan" value="{{ $j->nama_kegiatan }}"></div>
+          <div class="fg">
+            <label for="ej-g-{{ $j->id }}">Guru Pengampu</label>
+            <select id="ej-g-{{ $j->id }}" name="guru_id">
+              <option value="">Pilih Guru</option>
+              @foreach ($allGuru as $g)
+                <option value="{{ $g->id }}" @selected($j->guru_id === $g->id)>{{ $g->nama }}</option>
+              @endforeach
+            </select>
+          </div>
+        </div>
+        <div class="sched-box">
+          <label class="chk-item"><input type="checkbox" name="auto_publish" value="1" @checked($j->auto_publish)> <b>Aktifkan Auto-Publish & Auto-Hilang</b></label>
+          <div class="fg-row">
+            <div class="fg"><label for="ej-pub-{{ $j->id }}">Mulai Tayang</label><input id="ej-pub-{{ $j->id }}" type="date" name="publish_at" value="{{ $j->publish_at?->toDateString() }}"></div>
+            <div class="fg"><label for="ej-exp-{{ $j->id }}">Hilang Otomatis Setelah</label><input id="ej-exp-{{ $j->id }}" type="date" name="expire_at" value="{{ $j->expire_at?->toDateString() }}"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-f">
+        <button type="button" class="btn" onclick="AlMustawa.closeModal('modal-edit-jadwal-{{ $j->id }}')">Batal</button>
+        <button type="submit" class="btn pri">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+@endforeach
 @endpush

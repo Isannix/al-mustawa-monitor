@@ -97,8 +97,8 @@
         <span class="sub">Semester {{ $ta?->semester ?? 'Ganjil' }} {{ $ta?->nama ?? '2026/2027' }}</span>
       </div>
       <div class="row">
-        @if (config('app.allow_sim_date'))
-          <form method="POST" action="{{ route('sim-date.update') }}" class="sim-chip">
+        @if ($role === 'admin' && config('app.allow_sim_date'))
+          <form method="POST" action="{{ route('admin.sim-date.update') }}" class="sim-chip">
             @csrf
             <label for="sim-date-input" class="sub" style="font-weight:600">Tanggal:</label>
             <input id="sim-date-input" type="date" name="sim_date" value="{{ $simDate }}" onchange="this.form.submit()">

@@ -51,6 +51,10 @@ class AttendanceService
      */
     public function applyPengajuanIzin(PengajuanIzin $izin, int $guruUserId): void
     {
+        if ($izin->status !== 'Menunggu') {
+            throw new InvalidArgumentException('Pengajuan izin ini sudah diproses sebelumnya.');
+        }
+
         DB::transaction(function () use ($izin, $guruUserId) {
             $siswa = $izin->siswa()->firstOrFail();
 
@@ -73,5 +77,18 @@ class AttendanceService
                 'applied_at' => now(),
             ]);
         });
+    }
+
+    public function rejectPengajuanIzin(PengajuanIzin $izin, int $guruUserId): void
+    {
+        if ($izin->status !== 'Menunggu') {
+            throw new InvalidArgumentException('Pengajuan izin ini sudah diproses sebelumnya.');
+        }
+
+        $izin->update([
+            'status' => 'Ditolak',
+            'applied_by' => $guruUserId,
+            'applied_at' => now(),
+        ]);
     }
 }

@@ -115,6 +115,15 @@ class MonitoringController extends Controller
         $siswa = Siswa::findOrFail($data['siswa_id']);
         Gate::authorize('view', $siswa);
 
+        $duplicate = PengajuanIzin::where('siswa_id', $siswa->id)
+            ->where('tanggal', $data['tanggal'])
+            ->whereIn('status', ['Menunggu', 'Diterapkan'])
+            ->exists();
+
+        if ($duplicate) {
+            return back()->withErrors(['tanggal' => 'Sudah ada pemberitahuan sakit atau izin aktif untuk tanggal tersebut.']);
+        }
+
         PengajuanIzin::create([
             'siswa_id' => $siswa->id,
             'wali_user_id' => $request->user()->id,

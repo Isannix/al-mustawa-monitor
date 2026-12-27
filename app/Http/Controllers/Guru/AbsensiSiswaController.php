@@ -115,8 +115,30 @@ class AbsensiSiswaController extends Controller
             abort(403, 'Anda tidak memiliki akses terhadap pengajuan siswa ini.');
         }
 
-        $attendance->applyPengajuanIzin($izin, $request->user()->id);
+        try {
+            $attendance->applyPengajuanIzin($izin, $request->user()->id);
+        } catch (InvalidArgumentException $e) {
+            return back()->withErrors(['izin' => $e->getMessage()]);
+        }
 
         return back()->with('toast', "Status {$izin->jenis} dan catatan wali diterapkan ke absensi {$siswa->nama}.");
+    }
+
+    public function rejectIzin(Request $request, PengajuanIzin $izin, AttendanceService $attendance): RedirectResponse
+    {
+        $guru = $request->user()->guru()->firstOrFail();
+        $siswa = $izin->siswa()->firstOrFail();
+
+        if (! $guru->canAccessKelas((int) $siswa->kelas_id)) {
+            abort(403, 'Anda tidak memiliki akses terhadap pengajuan siswa ini.');
+        }
+
+        try {
+            $attendance->rejectPengajuanIzin($izin, $request->user()->id);
+        } catch (InvalidArgumentException $e) {
+            return back()->withErrors(['izin' => $e->getMessage()]);
+        }
+
+        return back()->with('toast', "Pengajuan {$izin->jenis} untuk {$siswa->nama} ditolak.");
     }
 }

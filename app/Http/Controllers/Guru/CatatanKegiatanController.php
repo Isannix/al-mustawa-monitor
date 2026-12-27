@@ -111,7 +111,9 @@ class CatatanKegiatanController extends Controller
                 ->values();
         } else {
             $single = Jadwal::where('kelas_id', $kelasId)->find((int) $data['target_jadwal']);
-            $targets = $single ? collect([$single]) : collect();
+            $targets = ($single && $pub->evaluate($single, $data['tanggal'])['visible'])
+                ? collect([$single])
+                : collect();
         }
 
         if ($targets->isEmpty()) {
