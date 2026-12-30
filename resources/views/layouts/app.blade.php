@@ -31,7 +31,7 @@
           ['admin.guru.index', 'Guru & Rangkap', 'Master Data'],
           ['admin.ekskul.index', 'Ekstrakurikuler', 'Master Data'],
           ['admin.akun.index', 'Akun Pengguna', 'Master Data'],
-          ['admin.jadwal.index', 'Jadwal & Auto-Publish', 'Akademik'],
+          ['admin.jadwal.index', 'Jadwal Kelas', 'Akademik'],
           ['admin.informasi.index', 'Informasi Sekolah', 'Akademik'],
           ['admin.rekap.index', 'Rekap & Evaluasi', 'Laporan'],
       ],

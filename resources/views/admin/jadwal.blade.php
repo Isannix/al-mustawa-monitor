@@ -1,19 +1,19 @@
 @extends('layouts.app')
-@section('title', 'Jadwal & Auto-Publish')
+@section('title', 'Jadwal Kelas')
 
 @section('content')
 <div class="page-bar">
   <div class="page-head">
     <div>
       <h1>Jadwal Kelas {{ $selectedKelas?->nama_kelas ?? '-' }}</h1>
-      <div class="sub">Validasi bentrok kelas dan guru aktif; tanggal evaluasi saat ini: {{ $today }}</div>
+      <div class="sub">Pengaturan jadwal pembelajaran, pembiasaan, dan ekstrakurikuler dengan validasi bentrok kelas dan guru</div>
     </div>
     <div class="row" style="flex:1; justify-content:flex-end">
       <form method="GET" action="{{ route('admin.jadwal.index') }}" class="row">
         <input type="hidden" name="kelas_id" value="{{ $kelasId }}">
         <input type="hidden" name="hari" value="{{ $hari }}">
         <input type="hidden" name="kategori" value="{{ $kategori }}">
-        <input type="hidden" name="status" value="{{ $pubFilter }}">
+        <input type="hidden" name="status" value="{{ $statusFilter }}">
         <div class="search-wrap">
           <label for="jd-q" class="sr-only">Cari jadwal</label>
           <input id="jd-q" type="search" name="q" value="{{ $q }}" placeholder="Cari kegiatan, hari, atau guru...">
@@ -46,29 +46,27 @@
       <option value="Pembiasaan" @selected($kategori === 'Pembiasaan')>Pembiasaan</option>
       <option value="Ekskul" @selected($kategori === 'Ekskul')>Ekskul</option>
     </select>
-    <label for="fj-st" class="sr-only">Status Tayang</label>
+    <label for="fj-st" class="sr-only">Status</label>
     <select id="fj-st" name="status" onchange="this.form.submit()">
-      <option value="Aktif" @selected($pubFilter === 'Aktif')>Aktif Tayang Saja</option>
-      <option value="Semua" @selected($pubFilter === 'Semua')>Semua (Termasuk Terjadwal & Arsip)</option>
-      <option value="Terjadwal" @selected($pubFilter === 'Terjadwal')>Terjadwal (Belum Tayang)</option>
-      <option value="Kadaluarsa" @selected($pubFilter === 'Kadaluarsa')>Kadaluarsa (Auto Hilang)</option>
+      <option value="Aktif" @selected($statusFilter === 'Aktif')>Aktif</option>
+      <option value="Semua" @selected($statusFilter === 'Semua')>Semua Status</option>
+      <option value="Nonaktif" @selected($statusFilter === 'Nonaktif')>Nonaktif</option>
     </select>
   </form>
 </div>
 
 @if ($rows->isEmpty())
-  <div class="empty">Tidak ada jadwal untuk filter ini. Coba ganti filter status ke Semua atau tambah jadwal baru.</div>
+  <div class="empty">Tidak ada jadwal untuk filter ini. Tambah jadwal baru atau ubah filter di atas.</div>
 @else
   <div class="card">
     <div class="tw">
       <table>
         <thead>
-          <tr><th>Hari</th><th>Jam</th><th>Kegiatan</th><th>Guru / Pembina</th><th>Periode Tayang</th><th>Auto ON/OFF</th><th>Status</th><th>Aksi</th></tr>
+          <tr><th>Hari</th><th>Jam</th><th>Kegiatan</th><th>Guru / Pembina</th><th>Status</th><th>Aksi</th></tr>
         </thead>
         <tbody>
           @foreach ($rows as $j)
             @php
-              $ev = $j->pub_eval;
               $cCls = $j->kategori === 'Pembiasaan' ? 'b-ok' : ($j->kategori === 'Ekskul' ? 'b-pur' : 'b-info');
             @endphp
             <tr>
@@ -76,26 +74,14 @@
               <td>{{ $j->rentang_jam }}</td>
               <td><b>{{ $j->nama_kegiatan }}</b><div><span class="badge {{ $cCls }}">{{ $j->kategori }}</span></div></td>
               <td>{{ $j->guru?->nama ?? '-' }}</td>
-              <td class="sub">{{ $j->publish_at?->format('d M') ?? '-' }} s.d. {{ $j->expire_at?->format('d M') ?? '-' }}</td>
-              <td>
-                <div class="row">
-                  <form method="POST" action="{{ route('admin.jadwal.toggle-auto', $j) }}">
-                    @csrf @method('PATCH')
-                    <button type="submit" class="btn xs {{ $j->auto_publish ? 'on' : '' }}">{{ $j->auto_publish ? 'Auto ON' : 'Manual' }}</button>
-                  </form>
-                  @if (! $j->auto_publish)
-                    <form method="POST" action="{{ route('admin.jadwal.toggle-auto', $j) }}">
-                      @csrf @method('PATCH')
-                      <input type="hidden" name="mode" value="manual">
-                      <button type="submit" class="btn xs">{{ $j->manual_active ? 'Matikan' : 'Aktifkan' }}</button>
-                    </form>
-                  @endif
-                </div>
-              </td>
-              <td><span class="badge {{ $ev['badgeClass'] }}">{{ $ev['label'] }}</span></td>
+              <td><span class="badge {{ $j->manual_active ? 'b-ok' : 'b-mut' }}">{{ $j->manual_active ? 'Aktif' : 'Nonaktif' }}</span></td>
               <td>
                 <div class="row">
                   <button type="button" class="btn xs" onclick="AlMustawa.openModal('modal-edit-jadwal-{{ $j->id }}', this)">Edit</button>
+                  <form method="POST" action="{{ route('admin.jadwal.toggle-auto', $j) }}">
+                    @csrf @method('PATCH')
+                    <button type="submit" class="btn xs soft">{{ $j->manual_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                  </form>
                   <form method="POST" action="{{ route('admin.jadwal.destroy', $j) }}" onsubmit="return confirm('Yakin menghapus jadwal ini?')">
                     @csrf @method('DELETE')
                     <button type="submit" class="btn xs del">Hapus</button>
@@ -174,7 +160,7 @@
         <div class="fg-row">
           <div class="fg">
             <label for="aj-nk">Nama Kegiatan Khusus (Jika tidak memilih master)</label>
-            <input id="aj-nk" type="text" name="nama_kegiatan" placeholder="Contoh: Tryout Numerasi">
+            <input id="aj-nk" type="text" name="nama_kegiatan" placeholder="Contoh: Praktik Ibadah">
           </div>
           <div class="fg">
             <label for="aj-g">Guru Pengampu / Pembina</label>
@@ -184,13 +170,6 @@
                 <option value="{{ $g->id }}">{{ $g->nama }}</option>
               @endforeach
             </select>
-          </div>
-        </div>
-        <div class="sched-box">
-          <label class="chk-item"><input type="checkbox" name="auto_publish" value="1" checked> <b>Aktifkan Auto-Publish & Auto-Hilang</b></label>
-          <div class="fg-row">
-            <div class="fg"><label for="aj-pub">Mulai Tayang</label><input id="aj-pub" type="date" name="publish_at" value="{{ $today }}"></div>
-            <div class="fg"><label for="aj-exp">Hilang Otomatis Setelah</label><input id="aj-exp" type="date" name="expire_at" value="2026-12-31"></div>
           </div>
         </div>
       </div>
@@ -272,13 +251,6 @@
                 <option value="{{ $g->id }}" @selected($j->guru_id === $g->id)>{{ $g->nama }}</option>
               @endforeach
             </select>
-          </div>
-        </div>
-        <div class="sched-box">
-          <label class="chk-item"><input type="checkbox" name="auto_publish" value="1" @checked($j->auto_publish)> <b>Aktifkan Auto-Publish & Auto-Hilang</b></label>
-          <div class="fg-row">
-            <div class="fg"><label for="ej-pub-{{ $j->id }}">Mulai Tayang</label><input id="ej-pub-{{ $j->id }}" type="date" name="publish_at" value="{{ $j->publish_at?->toDateString() }}"></div>
-            <div class="fg"><label for="ej-exp-{{ $j->id }}">Hilang Otomatis Setelah</label><input id="ej-exp-{{ $j->id }}" type="date" name="expire_at" value="{{ $j->expire_at?->toDateString() }}"></div>
           </div>
         </div>
       </div>

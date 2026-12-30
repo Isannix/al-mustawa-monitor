@@ -58,25 +58,26 @@ class ServicesTest extends TestCase
 
         $errTime = $svc->checkConflict([
             'kelas_id' => $kelas1->id, 'hari' => 'Senin', 'jam_mulai' => '09:00', 'jam_selesai' => '08:00',
-            'guru_id' => $guru1->id, 'auto_publish' => true, 'publish_at' => '2026-12-01', 'expire_at' => '2026-12-31',
+            'guru_id' => $guru1->id,
         ]);
         $this->assertNotNull($errTime);
 
         $errClass = $svc->checkConflict([
             'kelas_id' => $kelas1->id, 'hari' => 'Senin', 'jam_mulai' => '07:15', 'jam_selesai' => '07:45',
-            'guru_id' => $guru2->id, 'auto_publish' => true, 'publish_at' => '2026-12-01', 'expire_at' => '2026-12-31',
+            'guru_id' => $guru2->id,
         ]);
         $this->assertStringContainsString('Bentrok jam di kelas ini', (string) $errClass);
 
         $errTeacher = $svc->checkConflict([
             'kelas_id' => $kelas2->id, 'hari' => 'Senin', 'jam_mulai' => '08:00', 'jam_selesai' => '08:30',
-            'guru_id' => $guru1->id, 'auto_publish' => true, 'publish_at' => '2026-12-01', 'expire_at' => '2026-12-31',
+            'guru_id' => $guru1->id,
         ]);
         $this->assertNotNull($errTeacher);
 
+        // Tidak bentrok pada slot kosong
         $noConflict = $svc->checkConflict([
-            'kelas_id' => $kelas1->id, 'hari' => 'Senin', 'jam_mulai' => '07:15', 'jam_selesai' => '07:45',
-            'guru_id' => $guru1->id, 'auto_publish' => true, 'publish_at' => '2027-02-01', 'expire_at' => '2027-02-10',
+            'kelas_id' => $kelas1->id, 'hari' => 'Sabtu', 'jam_mulai' => '10:00', 'jam_selesai' => '11:00',
+            'guru_id' => $guru1->id,
         ]);
         $this->assertNull($noConflict);
     }

@@ -23,9 +23,8 @@ class DashboardController extends Controller
         $today = $pub->activeDate();
         $q = mb_strtolower(trim((string) $request->query('q', '')));
 
-        $allJadwal = Jadwal::all();
-        $liveJad = $allJadwal->filter(fn ($j) => $pub->evaluate($j, $today)['visible'])->count();
-        $expJad = $allJadwal->filter(fn ($j) => $pub->evaluate($j, $today)['code'] === 'expired')->count();
+        $liveJad = Jadwal::where('manual_active', true)->count();
+        $expJad = Jadwal::where('manual_active', false)->count();
 
         // Tren kehadiran siswa 5 hari terakhir yang memiliki data absensi
         $trendDates = AbsensiSiswa::select('tanggal')

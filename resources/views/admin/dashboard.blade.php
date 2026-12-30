@@ -41,9 +41,9 @@
     <div class="meta">Jadwal dan pembina terintegrasi</div>
   </a>
   <a href="{{ route('admin.jadwal.index') }}" class="stat-card c-warn">
-    <div class="stat-top"><span class="lbl">Jadwal Tayang</span></div>
+    <div class="stat-top"><span class="lbl">Jadwal Aktif</span></div>
     <div class="val">{{ $stats['jadwal_live'] }}</div>
-    <div class="meta">{{ $stats['jadwal_exp'] }} jadwal auto-kadaluarsa</div>
+    <div class="meta">{{ $stats['jadwal_exp'] }} jadwal nonaktif</div>
   </a>
 </div>
 

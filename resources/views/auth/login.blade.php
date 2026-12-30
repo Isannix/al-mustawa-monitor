@@ -42,8 +42,8 @@
           </div>
           <div class="hero-feat">
             <div>
-              <b>Jadwal Unik per Kelas & Auto-Publish</b>
-              <span>Penjadwalan pelajaran, pembiasaan, dan ekskul dengan jadwal tayang serta arsip otomatis.</span>
+              <b>Jadwal Kelas & Informasi Sekolah</b>
+              <span>Penjadwalan pelajaran, pembiasaan, dan ekskul per kelas serta pengumuman sekolah dengan tayang otomatis.</span>
             </div>
           </div>
           <div class="hero-feat">

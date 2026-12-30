@@ -55,10 +55,9 @@ class CatatanKegiatanController extends Controller
 
         $jadwalModal = Jadwal::where('kelas_id', $kelasId)
             ->where('hari', $hariModal)
+            ->where('manual_active', true)
             ->orderBy('jam_mulai')
-            ->get()
-            ->filter(fn ($j) => $pub->evaluate($j, $modalDate)['visible'])
-            ->values();
+            ->get();
 
         $siswaKelas = Siswa::where('kelas_id', $kelasId)->where('is_active', true)->orderBy('nama')->get();
         $absensiModal = AbsensiSiswa::where('kelas_id', $kelasId)->where('tanggal', $modalDate)->get()->keyBy('siswa_id');
@@ -105,15 +104,12 @@ class CatatanKegiatanController extends Controller
         if ($data['target_jadwal'] === 'ALL') {
             $targets = Jadwal::where('kelas_id', $kelasId)
                 ->where('hari', $hari)
+                ->where('manual_active', true)
                 ->orderBy('jam_mulai')
-                ->get()
-                ->filter(fn ($j) => $pub->evaluate($j, $data['tanggal'])['visible'])
-                ->values();
+                ->get();
         } else {
-            $single = Jadwal::where('kelas_id', $kelasId)->find((int) $data['target_jadwal']);
-            $targets = ($single && $pub->evaluate($single, $data['tanggal'])['visible'])
-                ? collect([$single])
-                : collect();
+            $single = Jadwal::where('kelas_id', $kelasId)->where('manual_active', true)->find((int) $data['target_jadwal']);
+            $targets = $single ? collect([$single]) : collect();
         }
 
         if ($targets->isEmpty()) {

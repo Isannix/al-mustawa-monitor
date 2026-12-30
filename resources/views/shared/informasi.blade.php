@@ -12,7 +12,7 @@
   <div class="page-head">
     <div>
       <h1>{{ $tab === 'info' ? 'Informasi & Kalender Madrasah' : 'Jadwal Aktif: Kelas ' . ($selectedKelas?->nama_kelas ?? '-') }}</h1>
-      <div class="sub">{{ $tab === 'info' ? 'Pengumuman resmi, kalender akademik, dan info ekstrakurikuler' : 'Menampilkan jadwal tayang per ' . $today }}</div>
+      <div class="sub">{{ $tab === 'info' ? 'Pengumuman resmi, kalender akademik, dan info ekstrakurikuler (dengan tayang otomatis)' : 'Daftar jadwal pembelajaran, pembiasaan, dan ekskul aktif' }}</div>
     </div>
     <div class="row" style="flex:1; justify-content:flex-end">
       <form method="GET" action="{{ $infoRoute }}" class="row">

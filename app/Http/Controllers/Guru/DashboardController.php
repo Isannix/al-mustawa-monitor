@@ -31,7 +31,7 @@ class DashboardController extends Controller
         $hariIni = $hariList[Carbon::parse($today)->dayOfWeek];
         $q = mb_strtolower(trim((string) $request->query('q', '')));
 
-        $jadwalQuery = Jadwal::with(['kelas', 'guru'])->where('hari', $hariIni);
+        $jadwalQuery = Jadwal::with(['kelas', 'guru'])->where('hari', $hariIni)->where('manual_active', true);
         if ($guru->wali_kelas_id) {
             $jadwalQuery->where('kelas_id', $activeKelasId);
         } else {
@@ -40,10 +40,7 @@ class DashboardController extends Controller
 
         $jadwalHariIni = $jadwalQuery->orderBy('jam_mulai')
             ->get()
-            ->filter(function ($j) use ($pub, $today, $q) {
-                if (! $pub->evaluate($j, $today)['visible']) {
-                    return false;
-                }
+            ->filter(function ($j) use ($q) {
                 if ($q === '') {
                     return true;
                 }

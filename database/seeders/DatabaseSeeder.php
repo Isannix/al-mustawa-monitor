@@ -282,9 +282,9 @@ class DatabaseSeeder extends Seeder
                     'kegiatan_id' => $kegByName[$pagi]->id,
                     'nama_kegiatan' => $pagi,
                     'guru_id' => $pagi === 'BTQ/Tahsin' ? $guru13->id : $wali->id,
-                    'auto_publish' => true,
-                    'publish_at' => '2026-11-01',
-                    'expire_at' => '2026-12-31',
+                    'auto_publish' => false,
+                    'publish_at' => null,
+                    'expire_at' => null,
                     'manual_active' => true,
                 ]);
 
@@ -304,9 +304,9 @@ class DatabaseSeeder extends Seeder
                     'kegiatan_id' => $kegByName[$m1]->id,
                     'nama_kegiatan' => $m1,
                     'guru_id' => $wali->id,
-                    'auto_publish' => true,
-                    'publish_at' => '2026-11-01',
-                    'expire_at' => '2026-12-31',
+                    'auto_publish' => false,
+                    'publish_at' => null,
+                    'expire_at' => null,
                     'manual_active' => true,
                 ]);
 
@@ -393,36 +393,8 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // Jadwal khusus (Terjadwal, Kadaluarsa, & Ekskul di 3 Arafah)
+        // Jadwal Ekskul di 3 Arafah
         $kelas3AId = $kelasList[0]->id;
-        Jadwal::create([
-            'tahun_ajaran_id' => $ta->id,
-            'kelas_id' => $kelas3AId,
-            'hari' => 'Senin',
-            'jam_mulai' => '13:00:00',
-            'jam_selesai' => '14:00:00',
-            'kategori' => 'Pembelajaran',
-            'nama_kegiatan' => 'Tryout Numerasi (Terjadwal)',
-            'guru_id' => $guruList[1]->id,
-            'auto_publish' => true,
-            'publish_at' => '2027-01-10',
-            'expire_at' => '2027-01-15',
-            'manual_active' => true,
-        ]);
-        Jadwal::create([
-            'tahun_ajaran_id' => $ta->id,
-            'kelas_id' => $kelas3AId,
-            'hari' => 'Kamis',
-            'jam_mulai' => '13:00:00',
-            'jam_selesai' => '14:00:00',
-            'kategori' => 'Pembiasaan',
-            'nama_kegiatan' => 'Klinik Baca Iqra (Kadaluarsa)',
-            'guru_id' => $guru13->id,
-            'auto_publish' => true,
-            'publish_at' => '2026-11-10',
-            'expire_at' => '2026-12-02',
-            'manual_active' => true,
-        ]);
         Jadwal::create([
             'tahun_ajaran_id' => $ta->id,
             'kelas_id' => $kelas3AId,
@@ -433,9 +405,9 @@ class DatabaseSeeder extends Seeder
             'ekskul_id' => $eksList[1]->id,
             'nama_kegiatan' => $eksList[1]->nama,
             'guru_id' => $guruList[1]->id,
-            'auto_publish' => true,
-            'publish_at' => '2026-11-01',
-            'expire_at' => '2026-12-31',
+            'auto_publish' => false,
+            'publish_at' => null,
+            'expire_at' => null,
             'manual_active' => true,
         ]);
         Jadwal::create([
@@ -448,9 +420,9 @@ class DatabaseSeeder extends Seeder
             'ekskul_id' => $eksList[2]->id,
             'nama_kegiatan' => $eksList[2]->nama,
             'guru_id' => $guruList[2]->id,
-            'auto_publish' => true,
-            'publish_at' => '2026-11-01',
-            'expire_at' => '2026-12-31',
+            'auto_publish' => false,
+            'publish_at' => null,
+            'expire_at' => null,
             'manual_active' => true,
         ]);
 

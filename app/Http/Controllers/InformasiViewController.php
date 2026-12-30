@@ -58,12 +58,10 @@ class InformasiViewController extends Controller
 
         $jadwalList = Jadwal::with(['guru', 'kelas'])
             ->where('kelas_id', $kelasId)
+            ->where('manual_active', true)
             ->when($hari !== '', fn ($query) => $query->where('hari', $hari))
             ->get()
-            ->filter(function ($j) use ($pub, $today, $q) {
-                if (! $pub->evaluate($j, $today)['visible']) {
-                    return false;
-                }
+            ->filter(function ($j) use ($q) {
                 if ($q === '') {
                     return true;
                 }
