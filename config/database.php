@@ -56,7 +56,9 @@ return [
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            ]) + (env('DB_SSL_REQUIRED', false) && ! env('MYSQL_ATTR_SSL_CA') ? [
+                PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => false,
+            ] : []) : [],
         ],
 
         'mariadb' => [
@@ -76,7 +78,9 @@ return [
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            ]) + (env('DB_SSL_REQUIRED', false) && ! env('MYSQL_ATTR_SSL_CA') ? [
+                PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => false,
+            ] : []) : [],
         ],
 
         'pgsql' => [
