@@ -51,17 +51,6 @@
       inp.type = show ? 'text' : 'password';
       btn.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
       btn.textContent = show ? 'Sembunyi' : 'Lihat';
-    },
-
-    fillDemo: function (u, p) {
-      var lu = document.getElementById('username');
-      var lp = document.getElementById('password');
-      var form = document.getElementById('login-form');
-      if (lu && lp) {
-        lu.value = u;
-        lp.value = p;
-        if (form) form.submit();
-      }
     }
   };
 

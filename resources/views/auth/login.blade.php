@@ -30,7 +30,7 @@
       <section class="login-hero">
         <div>
           <h1 class="hero-title">Pantau Kehadiran, Pembiasaan & Ekskul Siswa dalam Satu Sistem</h1>
-          <p class="hero-desc">Portal terpadu MI Al-Mustawa yang menghubungkan Admin, Guru Wali, Guru Mapel, Pembina Ekskul, dan Wali Murid secara terstruktur.</p>
+          <p class="hero-desc">Portal terpadu MI Al-Mustawa yang menghubungkan Admin, Guru, dan Wali Murid secara terstruktur.</p>
         </div>
 
         <div class="hero-feats">
@@ -102,26 +102,6 @@
 
           <button type="submit" class="btn pri login-btn">Masuk ke Sistem</button>
         </form>
-
-        @if (app()->environment('local'))
-          <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--bd)">
-            <div class="sub" style="font-weight:700; margin-bottom:4px">Akses Cepat Akun Uji (Mode Lokal):</div>
-            <div class="demo-grid">
-              <button type="button" class="demo-btn" onclick="AlMustawa.fillDemo('admin', 'admin123')">
-                <b>Admin Madrasah</b><span>Master, Ekskul & Auto-Publish</span>
-              </button>
-              <button type="button" class="demo-btn" onclick="AlMustawa.fillDemo('guru', 'guru123')">
-                <b>Guru Wali + Pembina</b><span>Ust. Ahmad (3 Arafah + Pramuka)</span>
-              </button>
-              <button type="button" class="demo-btn" onclick="AlMustawa.fillDemo('guru13', 'guru123')">
-                <b>Guru Mapel Non-Wali</b><span>Ust. Zaki (Lintas Kelas + Tahfidz)</span>
-              </button>
-              <button type="button" class="demo-btn" onclick="AlMustawa.fillDemo('wali', 'wali123')">
-                <b>Wali Murid</b><span>Orang Tua Aisyah (3 Arafah)</span>
-              </button>
-            </div>
-          </div>
-        @endif
       </section>
     </div>
   </main>
